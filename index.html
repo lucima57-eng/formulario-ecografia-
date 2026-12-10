@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recogida de datos · Canalización venosa periférica ecoguiada</title>
+
+  <!-- Carga única de la librería oficial de Supabase desde su CDN oficial -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* =========================================================================
+       ESTILOS VISUALES: diseño limpio, letra grande y cómodo en móvil u ordenador
+       ========================================================================= */
+    :root {
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --text: #1b2631;
+      --muted: #51606f;
+      --primary: #0f5c8c;
+      --primary-hover: #0b466b;
+      --border: #cbd5e1;
+      --error-bg: #fef2f2;
+      --error-border: #dc2626;
+      --error-text: #991b1b;
+      --ok-bg: #f0fdf4;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .contenedor {
+      max-width: 720px;
+      margin: 0 auto 40px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .cabecera {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .etiqueta-fase {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 6px 0 8px 0;
+      line-height: 1.35;
+      color: #0f172a;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 14px 0;
+      color: var(--primary);
+    }
+
+    p {
+      margin: 0 0 14px 0;
+    }
+
+    .texto-legal {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 16px;
+      text-align: justify;
+      margin-bottom: 18px;
+    }
+
+    .campo {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .campo:last-of-type {
+      border-bottom: none;
+    }
+
+    label.titulo-pregunta {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .ayuda {
+      display: block;
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      font-size: 18px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 92, 140, 0.15);
+    }
+
+    .grupo-opciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .opcion-radio {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      background: #ffffff;
+      font-weight: 600;
+      min-width: 90px;
+    }
+
+    .opcion-radio input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .escala-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .escala-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 6px;
+      cursor: pointer;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .escala-item input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin-bottom: 4px;
+      accent-color: var(--primary);
+    }
+
+    .caja-consentimiento {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .caja-consentimiento input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      font-size: 18px;
+      font-weight: 700;
+      padding: 14px 22px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-principal {
+      background-color: var(--primary);
+      color: #ffffff;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .btn-principal:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-principal:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secundario {
+      background-color: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secundario:hover:not(:disabled) {
+      background-color: #cbd5e1;
+    }
+
+    .alerta-error {
+      background: var(--error-bg);
+      border: 1.5px solid var(--error-border);
+      color: var(--error-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .panel-confirmacion {
+      background: var(--ok-bg);
+      border: 1.5px solid var(--ok-border);
+      color: var(--ok-text);
+      padding: 22px;
+      border-radius: 10px;
+    }
+
+    .pantalla {
+      display: none;
+    }
+
+    .pantalla.activa {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="cabecera">
+      <span class="etiqueta-fase">Unidad de Semicríticos · UCRI, Cardiología y Neurología</span>
+      <h1>Evaluación de una formación teórico-práctica en canalización venosa periférica ecoguiada</h1>
+    </header>
+
+    <!-- =======================================================================
+         PANTALLA 1 · INFORMACIÓN Y CONSENTIMIENTO
+         ======================================================================= -->
+    <section id="pantalla-1" class="pantalla activa" aria-labelledby="titulo-p1">
+      <h2 id="titulo-p1">1. Información y consentimiento informado</h2>
+
+      <div class="texto-legal">
+        Le invitamos a participar de forma totalmente voluntaria en el estudio de investigación «Evaluación de una formación teórico-práctica en canalización venosa periférica ecoguiada en enfermeras de una unidad de semi-críticos y su aplicación en pacientes con acceso venoso difícil», que se desarrolla en la unidad de semi-críticos (UCRI, cardiología y neurología) de un hospital de la Comunidad de Madrid con el objetivo de evaluar el impacto de dicha formación en las competencias clínicas y en la práctica asistencial. Para garantizar su privacidad, toda la información se recogerá únicamente mediante el código alfanumérico seudonimizado que le haya sido asignado, sin solicitar ni registrar nombres, apellidos, DNI, teléfonos, fechas de nacimiento ni ningún otro dato identificativo suyo o de los pacientes, abarcando sus puntuaciones en el cuestionario de conocimientos teóricos antes y después de la sesión formativa, el resultado de su evaluación práctica supervisada mediante lista de verificación en fantoma y los registros estructurados sobre las canalizaciones venosas periféricas en pacientes adultos con acceso venoso difícil (éxito al primer intento y número de punciones cutáneas) y el uso efectivo del ecógrafo en la unidad. Su participación es completamente libre y voluntaria, previa entrega de la Hoja de Información al Participante y firma del consentimiento informado, pudiendo retirarse del estudio en cualquier momento sin necesidad de justificar su decisión y sin que ello conlleve ningún perjuicio laboral ni repercusión en su evaluación profesional. Los datos serán tratados de forma estrictamente confidencial conforme al Reglamento General de Protección de Datos (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD), custodiándose la tabla de correspondencia entre su identidad y su código en un archivo cifrado separado de la base de datos de análisis, accesible exclusivamente para el equipo investigador y que será destruido una vez finalizada la verificación de datos. Para cualquier consulta o para ejercer sus derechos de acceso, rectificación o supresión, puede contactar con la investigadora principal del estudio en la unidad de semi-críticos o con el Delegado de Protección de Datos del centro; al continuar e introducir su código asignado, confirma que ha recibido y comprendido esta información y acepta participar voluntariamente.
+      </div>
+
+      <div id="error-p1" class="alerta-error" role="alert"></div>
+
+      <label class="caja-consentimiento" for="consentimiento">
+        <input type="checkbox" id="consentimiento" name="consentimiento" />
+        <span>He leído y comprendido la información anterior y acepto participar voluntariamente en este estudio.</span>
+      </label>
+
+      <div class="acciones">
+        <button type="button" id="btn-p1-siguiente" class="btn-principal">Continuar</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         PANTALLA 2 · CÓDIGO DE PARTICIPANTE (V1: codigo)
+         ======================================================================= -->
+    <section id="pantalla-2" class="pantalla" aria-labelledby="titulo-p2">
+      <h2 id="titulo-p2">2. Código de participante</h2>
+      <p>Introduzca únicamente el código alfanumérico seudonimizado asignado por el equipo investigador. No escriba nombres, apellidos, teléfonos ni números de historia clínica.</p>
+
+      <div id="error-p2" class="alerta-error" role="alert"></div>
+
+      <div class="campo">
+        <label class="titulo-pregunta" for="codigo">V1 · Código de participante *</label>
+        <span class="ayuda">Formato acordado (por ejemplo, E01–E25).</span>
+        <input
+          type="text"
+          id="codigo"
+          name="codigo"
+          placeholder="Ej. E01"
+          autocomplete="off"
+          maxlength="20"
+          required
+        />
+      </div>
+
+      <div class="acciones">
+        <button type="button" id="btn-p2-volver" class="btn-secundario">Volver</button>
+        <button type="button" id="btn-p2-siguiente" class="btn-principal">Continuar a las preguntas</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         PANTALLA 3 · PREGUNTAS DEL ESTUDIO (V2 a V6 + momento y tipo)
+         ======================================================================= -->
+    <section id="pantalla-3" class="pantalla" aria-labelledby="titulo-p3">
+      <h2 id="titulo-p3">3. Variables del estudio</h2>
+      <p>Complete todos los campos obligatorios (*) antes de enviar el registro.</p>
+
+      <div id="error-p3" class="alerta-error" role="alert"></div>
+
+      <form id="formulario-estudio" novalidate>
+        <!-- Momento del registro -->
+        <div class="campo">
+          <label class="titulo-pregunta" for="momento_registro">
+            Momento del registro *
+          </label>
+          <span class="ayuda">
+            Seleccione la fase en la que se realiza este registro.
+          </span>
+          <select id="momento_registro" name="momento_registro" required>
+            <option value="">Seleccione un momento...</option>
+            <option value="basal">Basal (basal)</option>
+            <option value="pre_sesion">Pre-sesión (pre_sesion)</option>
+            <option value="post_sesion">Post-sesión (post_sesion)</option>
+            <option value="seguimiento">Seguimiento (seguimiento)</option>
+          </select>
+        </div>
+
+        <!-- Tipo de registro -->
+        <div class="campo">
+          <label class="titulo-pregunta" for="tipo_registro">
+            Tipo de registro *
+          </label>
+          <span class="ayuda">
+            Indique si corresponde a evaluación de enfermera o procedimiento de paciente.
+          </span>
+          <select id="tipo_registro" name="tipo_registro" required>
+            <option value="">Seleccione un tipo...</option>
+            <option value="evaluacion_enfermera">Evaluación de enfermera (evaluacion_enfermera)</option>
+            <option value="procedimiento_paciente">Procedimiento de paciente (procedimiento_paciente)</option>
+          </select>
+        </div>
+
+        <!-- V2: nivel_de_conocimientos_teorico -->
+        <div class="campo">
+          <label class="titulo-pregunta">
+            V2 · Nivel de conocimientos teóricos sobre canalización venosa periférica ecoguiada *
+          </label>
+          <span class="ayuda">
+            Puntuación total numérica en escala de 0 a 10 puntos (número entero: 1 punto por acierto, sin penalización).
+          </span>
+          <div id="contenedor-v2" class="escala-grid" role="radiogroup" aria-label="Nivel de conocimientos teóricos de 0 a 10"></div>
+        </div>
+
+        <!-- V3: competencia_tecnica_en_canaliz -->
+        <div class="campo">
+          <label class="titulo-pregunta" for="competencia_tecnica_en_canaliz">
+            V3 · Competencia técnica en canalización venosa periférica ecoguiada (%) *
+          </label>
+          <span class="ayuda">
+            Porcentaje de ítems críticos cumplidos en lista de verificación en fantoma (de 0 a 100, un decimal con punto; competente si ≥ 80%).
+          </span>
+          <input
+            type="number"
+            id="competencia_tecnica_en_canaliz"
+            name="competencia_tecnica_en_canaliz"
+            min="0"
+            max="100"
+            step="0.1"
+            inputmode="decimal"
+            placeholder="Ej. 85.0"
+            required
+          />
+        </div>
+
+        <!-- V4: exito_primer_intento -->
+        <div class="campo">
+          <label class="titulo-pregunta">
+            V4 · Éxito al primer intento en paciente adulto con acceso venoso difícil (DIVA) *
+          </label>
+          <span class="ayuda">
+            Canalización efectiva en la primera punción cutánea en paciente DIVA (≥ 2 intentos fallidos previos o ausencia de venas visibles/palpables).
+          </span>
+          <div class="grupo-opciones" role="radiogroup" aria-label="Éxito al primer intento">
+            <label class="opcion-radio">
+              <input type="radio" name="exito_primer_intento" value="1" required />
+              <span>Sí (1)</span>
+            </label>
+            <label class="opcion-radio">
+              <input type="radio" name="exito_primer_intento" value="0" required />
+              <span>No (0)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- V5: uso_ecografo -->
+        <div class="campo">
+          <label class="titulo-pregunta">
+            V5 · Uso efectivo de guía ecográfica en la canalización venosa periférica *
+          </label>
+          <span class="ayuda">
+            Empleo del ecógrafo para localización vascular y/o guía de punción durante la canalización.
+          </span>
+          <div class="grupo-opciones" role="radiogroup" aria-label="Uso efectivo del ecógrafo">
+            <label class="opcion-radio">
+              <input type="radio" name="uso_ecografo" value="1" required />
+              <span>Sí (1)</span>
+            </label>
+            <label class="opcion-radio">
+              <input type="radio" name="uso_ecografo" value="0" required />
+              <span>No (0)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- V6: num_punciones -->
+        <div class="campo">
+          <label class="titulo-pregunta" for="num_punciones">
+            V6 · Número de punciones cutáneas realizadas en el procedimiento índice (paciente adulto DIVA) *
+          </label>
+          <span class="ayuda">
+            Número entero igual o mayor que 1 (contabiliza punciones cutáneas, no intentos).
+          </span>
+          <input
+            type="number"
+            id="num_punciones"
+            name="num_punciones"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            placeholder="Ej. 1"
+            required
+          />
+        </div>
+
+        <div class="acciones">
+          <button type="button" id="btn-p3-volver" class="btn-secundario">Volver</button>
+          <button type="submit" id="btn-enviar" class="btn-principal">Enviar registro</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =======================================================================
+         PANTALLA 4 · CONFIRMACIÓN DE ENVÍO (SIN POSIBILIDAD DE REENVIAR)
+         ======================================================================= -->
+    <section id="pantalla-4" class="pantalla" aria-labelledby="titulo-p4">
+      <div class="panel-confirmacion">
+        <h2 id="titulo-p4" style="color: #14532d;">Registro guardado correctamente</h2>
+        <p>Los datos se han registrado en la base de datos del estudio.</p>
+        <p><strong>Código de participante:</strong> <span id="resumen-codigo"></span></p>
+        <p style="margin-bottom: 0; font-size: 16px;">Puede cerrar esta ventana de forma segura. El envío ha quedado finalizado para evitar duplicados.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. CONFIGURACIÓN DE SUPABASE (YA CONFIGURADA CON TUS DATOS PÚBLICOS)
+       ========================================================================= */
+    const SUPABASE_URL = "https://injvmlrguxwhbenfywyv.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YvWwQC5AqOCWVkG0n_4p8w_Zc1_gVPr";
+
+    /* =========================================================================
+       2. REFERENCIAS A ELEMENTOS DE LA INTERFAZ
+       ========================================================================= */
+    const pantallas = {
+      p1: document.getElementById("pantalla-1"),
+      p2: document.getElementById("pantalla-2"),
+      p3: document.getElementById("pantalla-3"),
+      p4: document.getElementById("pantalla-4")
+    };
+
+    const errores = {
+      p1: document.getElementById("error-p1"),
+      p2: document.getElementById("error-p2"),
+      p3: document.getElementById("error-p3")
+    };
+
+    const chkConsentimiento = document.getElementById("consentimiento");
+    const inputCodigo = document.getElementById("codigo");
+    const selectMomento = document.getElementById("momento_registro");
+    const selectTipo = document.getElementById("tipo_registro");
+    const contenedorV2 = document.getElementById("contenedor-v2");
+    const inputCompetencia = document.getElementById("competencia_tecnica_en_canaliz");
+    const inputPunciones = document.getElementById("num_punciones");
+    const formulario = document.getElementById("formulario-estudio");
+    const btnEnviar = document.getElementById("btn-enviar");
+
+    let envioCompletado = false;
+
+    /* =========================================================================
+       3. GENERACIÓN DE LA ESCALA NUMÉRICA 0–10 PARA V2
+       ========================================================================= */
+    for (let i = 0; i <= 10; i++) {
+      const etiqueta = document.createElement("label");
+      etiqueta.className = "escala-item";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "nivel_de_conocimientos_teorico";
+      radio.value = String(i);
+      radio.required = true;
+
+      const texto = document.createElement("span");
+      texto.textContent = String(i);
+
+      etiqueta.appendChild(radio);
+      etiqueta.appendChild(texto);
+      contenedorV2.appendChild(etiqueta);
+    }
+
+    /* =========================================================================
+       4. FUNCIONES DE NAVEGACIÓN Y MENSAJES DE ERROR
+       ========================================================================= */
+    function mostrarPantalla(clave) {
+      Object.values(pantallas).forEach((seccion) => seccion.classList.remove("activa"));
+      pantallas[clave].classList.add("activa");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function mostrarError(clave, mensaje) {
+      const caja = errores[clave];
+      caja.textContent = mensaje;
+      caja.style.display = "block";
+      caja.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function limpiarError(clave) {
+      const caja = errores[clave];
+      caja.textContent = "";
+      caja.style.display = "none";
+    }
+
+    /* =========================================================================
+       5. VALIDACIÓN Y PASO ENTRE PANTALLAS (PANTALLA 1 -> PANTALLA 2 -> PANTALLA 3)
+       ========================================================================= */
+    document.getElementById("btn-p1-siguiente").addEventListener("click", () => {
+      limpiarError("p1");
+      if (!chkConsentimiento.checked) {
+        mostrarError("p1", "Debe marcar la casilla de consentimiento informado para continuar.");
+        return;
+      }
+      mostrarPantalla("p2");
+    });
+
+    document.getElementById("btn-p2-volver").addEventListener("click", () => {
+      limpiarError("p2");
+      mostrarPantalla("p1");
+    });
+
+    document.getElementById("btn-p2-siguiente").addEventListener("click", () => {
+      limpiarError("p2");
+      const codigoLimpio = inputCodigo.value.trim().toUpperCase();
+      if (!codigoLimpio) {
+        mostrarError("p2", "Introduzca su código de participante asignado antes de continuar.");
+        inputCodigo.focus();
+        return;
+      }
+      inputCodigo.value = codigoLimpio;
+      mostrarPantalla("p3");
+    });
+
+    document.getElementById("btn-p3-volver").addEventListener("click", () => {
+      limpiarError("p3");
+      mostrarPantalla("p2");
+    });
+
+    /* =========================================================================
+       6. VALIDACIÓN COMPLETA Y ENVÍO A LA TABLA «registros_ecografia» EN SUPABASE
+       ========================================================================= */
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      limpiarError("p3");
+
+      if (envioCompletado) {
+        return;
+      }
+
+      if (
+        !SUPABASE_URL.startsWith("https://") ||
+        SUPABASE_URL.includes("PEGA_AQUI") ||
+        !SUPABASE_ANON_KEY ||
+        SUPABASE_ANON_KEY.includes("PEGA_AQUI")
+      ) {
+        mostrarError(
+          "p3",
+          "Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY al principio del archivo formulario.html."
+        );
+        return;
+      }
+
+      if (!chkConsentimiento.checked) {
+        mostrarError("p3", "El consentimiento informado es obligatorio.");
+        return;
+      }
+
+      const codigo = inputCodigo.value.trim().toUpperCase();
+      if (!codigo) {
+        mostrarError("p3", "El código de participante (V1) es obligatorio.");
+        return;
+      }
+
+      const momentoRegistro = selectMomento.value;
+      if (!momentoRegistro) {
+        mostrarError("p3", "Seleccione el momento del registro.");
+        selectMomento.focus();
+        return;
+      }
+
+      const tipoRegistro = selectTipo.value;
+      if (!tipoRegistro) {
+        mostrarError("p3", "Seleccione el tipo de registro.");
+        selectTipo.focus();
+        return;
+      }
+
+      const radioV2 = document.querySelector('input[name="nivel_de_conocimientos_teorico"]:checked');
+      if (!radioV2) {
+        mostrarError("p3", "Seleccione la puntuación de conocimientos teóricos (V2, de 0 a 10).");
+        return;
+      }
+      const nivelConocimientos = parseInt(radioV2.value, 10);
+      if (!Number.isInteger(nivelConocimientos) || nivelConocimientos < 0 || nivelConocimientos > 10) {
+        mostrarError("p3", "La puntuación de conocimientos teóricos (V2) debe ser un número entero entre 0 y 10.");
+        return;
+      }
+
+      const textoCompetencia = inputCompetencia.value.trim().replace(",", ".");
+      if (textoCompetencia === "") {
+        mostrarError("p3", "Introduzca el porcentaje de competencia técnica (V3, de 0 a 100).");
+        inputCompetencia.focus();
+        return;
+      }
+      const competenciaNumero = Number(textoCompetencia);
+      if (Number.isNaN(competenciaNumero) || competenciaNumero < 0 || competenciaNumero > 100) {
+        mostrarError("p3", "La competencia técnica (V3) debe ser un número entre 0 y 100.");
+        inputCompetencia.focus();
+        return;
+      }
+      const competenciaRedondeada = Math.round(competenciaNumero * 10) / 10;
+
+      const radioV4 = document.querySelector('input[name="exito_primer_intento"]:checked');
+      if (!radioV4) {
+        mostrarError("p3", "Indique si hubo éxito al primer intento (V4: Sí o No).");
+        return;
+      }
+      const exitoPrimerIntento = parseInt(radioV4.value, 10);
+
+      const radioV5 = document.querySelector('input[name="uso_ecografo"]:checked');
+      if (!radioV5) {
+        mostrarError("p3", "Indique si hubo uso efectivo del ecógrafo (V5: Sí o No).");
+        return;
+      }
+      const usoEcografo = parseInt(radioV5.value, 10);
+
+      const textoPunciones = inputPunciones.value.trim();
+      const numPunciones = Number(textoPunciones);
+      if (!textoPunciones || !Number.isInteger(numPunciones) || numPunciones < 1) {
+        mostrarError("p3", "El número de punciones cutáneas (V6) debe ser un número entero igual o mayor que 1.");
+        inputPunciones.focus();
+        return;
+      }
+
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = "Enviando registro...";
+
+      try {
+        const clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const filaRegistro = {
+          codigo: codigo,
+          momento_registro: momentoRegistro,
+          tipo_registro: tipoRegistro,
+          nivel_de_conocimientos_teorico: nivelConocimientos,
+          competencia_tecnica_en_canaliz: competenciaRedondeada,
+          exito_primer_intento: exitoPrimerIntento,
+          uso_ecografo: usoEcografo,
+          num_punciones: numPunciones,
+          consentimiento: true
+        };
+
+        const { error } = await clienteSupabase
+          .from("registros_ecografia")
+          .insert([filaRegistro]);
+
+        if (error) {
+          throw error;
+        }
+
+        envioCompletado = true;
+        document.getElementById("resumen-codigo").textContent = codigo;
+        mostrarPantalla("p4");
+      } catch (err) {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = "Enviar registro";
+        const detalle = err && err.message ? ` (${err.message})` : "";
+        mostrarError(
+          "p3",
+          `No se ha podido guardar el registro. Sus datos siguen en pantalla; revise la conexión o la configuración e inténtelo de nuevo${detalle}.`
+        );
+      }
+    });
+  </script>
+</body>
+</html>
